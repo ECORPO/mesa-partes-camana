@@ -1,0 +1,45 @@
+import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { AppShell } from '@/components/layout/AppShell';
+import { ProtectedRoute } from '@/routes/ProtectedRoute';
+import { RoleGuard } from '@/routes/RoleGuard';
+import { LoginPage } from '@/features/auth/pages/LoginPage';
+import { PortalPage } from '@/features/portal-publico/pages/PortalPage';
+import { DashboardPage } from '@/features/dashboard/pages/DashboardPage';
+import { ExpedientesPage } from '@/features/expedientes/pages/ExpedientesPage';
+import { ExpedienteDetailPage } from '@/features/expedientes/pages/ExpedienteDetailPage';
+import { NuevoExpedientePage } from '@/features/mesa-partes/pages/NuevoExpedientePage';
+import { BandejaGerenciaPage } from '@/features/bandeja-gerencias/pages/BandejaGerenciaPage';
+import { MetricasPage } from '@/features/metricas/pages/MetricasPage';
+import { PATHS } from '@/routes/paths';
+
+export const router = createBrowserRouter([
+  { path: '/', element: <Navigate to={PATHS.login} replace /> },
+  { path: PATHS.login, element: <LoginPage /> },
+  { path: PATHS.portal, element: <PortalPage /> },
+  {
+    element: <ProtectedRoute />,
+    children: [
+      {
+        element: <AppShell />,
+        children: [
+          { path: PATHS.dashboard, element: <DashboardPage /> },
+          { path: PATHS.expedientes, element: <ExpedientesPage /> },
+          { path: '/app/expedientes/:id', element: <ExpedienteDetailPage /> },
+          {
+            element: <RoleGuard roles={['superadmin','admin_municipal','operador_mesa_partes']} />,
+            children: [{ path: PATHS.expedienteNuevo, element: <NuevoExpedientePage /> }],
+          },
+          {
+            element: <RoleGuard roles={['jefe_area','funcionario']} />,
+            children: [{ path: PATHS.bandeja, element: <BandejaGerenciaPage /> }],
+          },
+          {
+            element: <RoleGuard roles={['superadmin','admin_municipal','auditor']} />,
+            children: [{ path: PATHS.metricas, element: <MetricasPage /> }],
+          },
+        ],
+      },
+    ],
+  },
+  { path: '*', element: <Navigate to={PATHS.login} replace /> },
+]);
