@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { Building2, LogIn, KeyRound, Wand2 } from 'lucide-react';
+import { LogIn, KeyRound, Wand2 } from 'lucide-react';
 import { useAuth } from '@/providers/AuthProvider';
 import { loginSchema, type LoginInput } from '../schemas/auth.schema';
 import { Input } from '@/components/ui/Input';
@@ -37,7 +37,7 @@ export function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-primary-50 via-slate-50 to-primary-100 px-4 py-8">
       <div className="w-full max-w-md rounded-2xl border border-primary-100 bg-white p-8 shadow-sm">
         <div className="mb-6 flex flex-col items-center text-center">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-primary-900 text-white"><Building2 className="h-6 w-6" /></div>
+          <img src="/escudo-camana.png" alt="Escudo de Camaná" className="mb-3 h-16 w-16 object-contain" />
           <h1 className="text-2xl font-bold text-primary-900">Mesa de Partes IA</h1>
           <p className="mt-1 text-sm text-slate-500">Municipalidad Provincial de Camaná</p>
         </div>

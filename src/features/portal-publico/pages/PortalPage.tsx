@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useSearchParams } from 'react-router-dom';
-import { Search, Building2, Clock, FileText, Printer, Copy, ExternalLink, QrCode } from 'lucide-react';
+import { Search, Clock, FileText, Printer, Copy, ExternalLink, QrCode } from 'lucide-react';
 import { consultaSchema, type ConsultaInput } from '../schemas/consulta.schema';
 import { consultarExpedientePublico, type ConsultaPublicaResult } from '../api/portal.api';
 import { buildComprobantePublicoHtml } from '../utils/comprobante';
@@ -71,7 +71,7 @@ export function PortalPage() {
     <div className="min-h-screen bg-slate-50">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-4">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-600 text-white"><Building2 className="h-5 w-5" /></div>
+          <img src="/escudo-camana.png" alt="Escudo de Camaná" className="h-10 w-10 object-contain" />
           <div><div className="font-bold text-slate-900">Mesa de Partes IA</div><div className="text-xs text-slate-500">Municipalidad Provincial de Camaná — Consulta ciudadana</div></div>
         </div>
       </header>
