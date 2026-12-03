@@ -59,6 +59,12 @@ export async function updateExpediente(id: string, payload: Record<string, unkno
   return data;
 }
 
+export async function deleteExpedientes(ids: string[]) {
+  if (ids.length === 0) return;
+  const { error } = await supabase.from('expedientes').delete().in('id', ids);
+  if (error) throw error;
+}
+
 export async function uploadDocumento(file: File, storagePath: string) {
   const { error } = await supabase.storage.from('expedientes').upload(storagePath, file, { upsert: true, contentType: file.type || 'application/pdf' });
   if (error) throw error;
