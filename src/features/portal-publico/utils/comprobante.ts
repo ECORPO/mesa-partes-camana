@@ -17,7 +17,7 @@ export function buildComprobantePublicoHtml(result: ConsultaPublicaResult) {
     .map(
       (m) => `<tr>
         <td>${esc(ESTADO_LABELS[m.estado as keyof typeof ESTADO_LABELS] ?? m.estado)}</td>
-        <td>${esc(m.area || '—')}</td>
+        <td>${esc(m.area || '—')}${m.area_siglas ? ` (${esc(m.area_siglas)})` : ''}</td>
         <td>${esc(formatDate(m.fecha))}</td>
         <td>${esc(m.detalle || '')}</td>
       </tr>`,
@@ -79,6 +79,12 @@ export function buildComprobantePublicoHtml(result: ConsultaPublicaResult) {
       <tr><th>Trámite</th><td>${esc(result.tipo_tramite || '—')}</td></tr>
       <tr><th>Asunto</th><td>${esc(result.asunto || '—')}</td></tr>
       <tr><th>Área actual</th><td>${esc(result.area_actual || 'Por asignar')}</td></tr>
+      <tr><th>Siglas del área</th><td>${esc(result.area_actual_siglas || '�?"')}</td></tr>
+      <tr><th>Responsable actual</th><td>${esc(result.responsable_actual || 'Pendiente de recepci��n')}</td></tr>
+      <tr><th>Recepcionado</th><td>${esc(result.recepcionado ? 'S��' : 'No')}</td></tr>
+      <tr><th>Último movimiento</th><td>${esc(result.ultimo_movimiento ? `${ESTADO_LABELS[result.ultimo_movimiento.estado as keyof typeof ESTADO_LABELS] ?? result.ultimo_movimiento.estado} �?" ${result.ultimo_movimiento.area || '�?"'} �?" ${formatDate(result.ultimo_movimiento.fecha)}` : 'Sin movimientos')}</td></tr>
+      ${result.numero_resolucion ? `<tr><th>Documento emitido</th><td>${esc(result.numero_resolucion)}</td></tr>` : ''}
+      ${result.respuesta ? `<tr><th>Respuesta</th><td>${esc(result.respuesta)}</td></tr>` : ''}
       <tr><th>Prioridad</th><td>${esc(prioridad)}</td></tr>
       <tr><th>Fecha de registro</th><td>${esc(formatDate(result.fecha_registro))}</td></tr>
       <tr><th>Fecha límite</th><td>${esc(formatDate(result.fecha_limite))}</td></tr>

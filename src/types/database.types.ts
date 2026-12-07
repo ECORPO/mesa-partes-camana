@@ -40,8 +40,8 @@ export type Database = {
         Relationships: [];
       };
       expedientes: {
-        Row: { id: string; municipalidad_id: string; codigo_unico: string; numero_secuencial: number; anio: number; administrado_id: string; tupa_id: string | null; tipo_tramite: string; asunto: string; descripcion: string | null; folios: number; canal: 'virtual' | 'presencial'; estado: 'registrado' | 'validado_ia' | 'derivado' | 'en_proceso' | 'observado' | 'atendido' | 'archivado'; prioridad: 'normal' | 'urgente'; area_actual_id: string | null; area_sugerida_ia_id: string | null; ia_confianza_area: number | null; prioridad_sugerida_ia: 'normal' | 'urgente' | null; resumen_ia: string | null; ia_estado: 'pendiente' | 'procesando' | 'completado' | 'error' | 'omitido'; ia_modelo: string | null; ia_requisitos_completos: boolean | null; ia_confianza_requisitos: number | null; observacion: string | null; registrado_por: string | null; fecha_registro: string; fecha_validacion: string | null; fecha_derivacion: string | null; fecha_inicio_proceso: string | null; fecha_atencion: string | null; fecha_archivo: string | null; fecha_limite: string | null; created_at: string; updated_at: string };
-        Insert: { id?: string; municipalidad_id: string; codigo_unico?: string; numero_secuencial?: number; anio?: number; administrado_id: string; tupa_id?: string | null; tipo_tramite: string; asunto: string; descripcion?: string | null; folios?: number; canal?: 'virtual' | 'presencial'; estado?: Database['public']['Tables']['expedientes']['Row']['estado']; prioridad?: 'normal' | 'urgente'; area_actual_id?: string | null; area_sugerida_ia_id?: string | null; ia_confianza_area?: number | null; prioridad_sugerida_ia?: 'normal' | 'urgente' | null; resumen_ia?: string | null; ia_estado?: Database['public']['Tables']['expedientes']['Row']['ia_estado']; ia_modelo?: string | null; ia_requisitos_completos?: boolean | null; ia_confianza_requisitos?: number | null; observacion?: string | null; registrado_por?: string | null; fecha_registro?: string; fecha_validacion?: string | null; fecha_derivacion?: string | null; fecha_inicio_proceso?: string | null; fecha_atencion?: string | null; fecha_archivo?: string | null; fecha_limite?: string | null; created_at?: string; updated_at?: string };
+        Row: { id: string; municipalidad_id: string; codigo_unico: string; numero_secuencial: number; anio: number; administrado_id: string; tupa_id: string | null; tipo_tramite: string; asunto: string; descripcion: string | null; folios: number; canal: 'virtual' | 'presencial'; estado: 'registrado' | 'validado_ia' | 'derivado' | 'en_proceso' | 'observado' | 'atendido' | 'archivado'; prioridad: 'normal' | 'urgente'; area_actual_id: string | null; area_sugerida_ia_id: string | null; ia_confianza_area: number | null; prioridad_sugerida_ia: 'normal' | 'urgente' | null; resumen_ia: string | null; ia_estado: 'pendiente' | 'procesando' | 'completado' | 'error' | 'omitido'; ia_modelo: string | null; ia_requisitos_completos: boolean | null; ia_confianza_requisitos: number | null; responsable_actual_id: string | null; respuesta: string | null; numero_resolucion: string | null; observacion: string | null; registrado_por: string | null; fecha_registro: string; fecha_validacion: string | null; fecha_derivacion: string | null; fecha_inicio_proceso: string | null; fecha_atencion: string | null; fecha_archivo: string | null; fecha_limite: string | null; created_at: string; updated_at: string };
+        Insert: { id?: string; municipalidad_id: string; codigo_unico?: string; numero_secuencial?: number; anio?: number; administrado_id: string; tupa_id?: string | null; tipo_tramite: string; asunto: string; descripcion?: string | null; folios?: number; canal?: 'virtual' | 'presencial'; estado?: Database['public']['Tables']['expedientes']['Row']['estado']; prioridad?: 'normal' | 'urgente'; area_actual_id?: string | null; area_sugerida_ia_id?: string | null; ia_confianza_area?: number | null; prioridad_sugerida_ia?: 'normal' | 'urgente' | null; resumen_ia?: string | null; ia_estado?: Database['public']['Tables']['expedientes']['Row']['ia_estado']; ia_modelo?: string | null; ia_requisitos_completos?: boolean | null; ia_confianza_requisitos?: number | null; responsable_actual_id?: string | null; respuesta?: string | null; numero_resolucion?: string | null; observacion?: string | null; registrado_por?: string | null; fecha_registro?: string; fecha_validacion?: string | null; fecha_derivacion?: string | null; fecha_inicio_proceso?: string | null; fecha_atencion?: string | null; fecha_archivo?: string | null; fecha_limite?: string | null; created_at?: string; updated_at?: string };
         Update: Partial<Database['public']['Tables']['expedientes']['Insert']>;
         Relationships: [];
       };
@@ -94,6 +94,18 @@ export type Database = {
     Functions: {
       fn_consultar_expediente_publico: {
         Args: { p_codigo: string; p_documento: string; p_ubigeo?: string | null };
+        Returns: Json;
+      };
+      fn_recepcionar_expediente: {
+        Args: { p_expediente_id: string };
+        Returns: Json;
+      };
+      fn_derivar_expediente: {
+        Args: { p_expediente_id: string; p_area_destino_id: string; p_comentario?: string | null };
+        Returns: Json;
+      };
+      fn_atender_expediente: {
+        Args: { p_expediente_id: string; p_respuesta: string; p_numero_resolucion?: string | null };
         Returns: Json;
       };
     };

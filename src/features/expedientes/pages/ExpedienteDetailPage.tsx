@@ -2,7 +2,7 @@ import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Sparkles, FileDown, Send, Printer } from 'lucide-react';
 import { useState } from 'react';
-import { fetchExpediente, fetchMovimientos, fetchDocumentos, fetchRequisitos, updateExpediente, getSignedUrl } from '../api/expedientes.api';
+import { fetchExpediente, fetchMovimientos, fetchDocumentos, fetchRequisitos, updateExpediente, getSignedUrl, derivarExpediente } from '../api/expedientes.api';
 import { fetchAreas } from '@/features/areas/api/areas.api';
 import { analizarExpediente } from '@/features/mesa-partes/api/ia.api';
 import { generarConstanciaHtml } from '@/features/mesa-partes/api/constancia.api';
@@ -92,8 +92,13 @@ export function ExpedienteDetailPage() {
   const derivar = async (areaId: string) => {
     if (!areaId) return;
     setActionMsg(null);
-    try { await mut.mutateAsync({ area_actual_id: areaId, estado: 'derivado' }); setActionMsg('Expediente derivado.'); }
-    catch (e) { setActionMsg(getErrorMessage(e)); }
+    try {
+      await derivarExpediente(id, areaId);
+      qc.invalidateQueries({ queryKey: ['expediente', id] });
+      qc.invalidateQueries({ queryKey: ['expediente', id, 'movimientos'] });
+      qc.invalidateQueries({ queryKey: ['bandeja'] });
+      setActionMsg('Expediente derivado y responsable actualizado.');
+    } catch (e) { setActionMsg(getErrorMessage(e)); }
   };
 
   if (expQ.isLoading) return <div className="p-6 text-slate-500">Cargando expediente...</div>;
@@ -128,6 +133,8 @@ export function ExpedienteDetailPage() {
               <Field label="Tipo trámite" value={exp.tipo_tramite} />
               <Field label="Canal" value={exp.canal} />
               <Field label="Área actual" value={(exp.area_actual as any)?.nombre || 'Por asignar'} />
+              <Field label="Responsable actual" value={exp.responsable_actual ? `${exp.responsable_actual.nombres ?? ''} ${exp.responsable_actual.apellidos ?? ''}`.trim() || 'Pendiente de recepción' : 'Pendiente de recepción'} />
+              <Field label="Documento emitido" value={exp.numero_resolucion || '-'} />
               <Field label="Área sugerida IA" value={(exp.area_sugerida_ia as any)?.nombre ? `${(exp.area_sugerida_ia as any).nombre} (${exp.ia_confianza_area ?? '-'}%)` : '-'} />
               <Field label="Fecha registro" value={formatDate(exp.fecha_registro)} />
               <Field label="Fecha límite" value={formatDate(exp.fecha_limite)} />
@@ -135,6 +142,7 @@ export function ExpedienteDetailPage() {
               <Field label="Documento" value={adm?.numero_documento || '-'} />
             </dl>
             {exp.resumen_ia && <div className="mt-4 rounded-lg bg-indigo-50 p-3 text-sm text-slate-700"><span className="font-medium text-indigo-900">Resumen IA: </span>{exp.resumen_ia}</div>}
+            {exp.respuesta && <div className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900"><span className="font-medium">Respuesta: </span>{exp.respuesta}</div>}
             {exp.observacion && <div className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900"><span className="font-medium">Observación: </span>{exp.observacion}</div>}
           </CardBody>
         </Card>

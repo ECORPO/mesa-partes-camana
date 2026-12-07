@@ -4,6 +4,7 @@ import { getAdminClient } from '../_shared/supabase.ts';
 import { requireUser } from '../_shared/auth.ts';
 import { callAI } from '../_shared/ai/provider.ts';
 import { buildAnalisisPrompt } from '../_shared/ai/prompts.ts';
+import { inferirAreaPorPalabras } from '../_shared/ai/enrutamiento.ts';
 
 function parseJson(text: string) {
   try {
@@ -107,9 +108,15 @@ Deno.serve(async (req) => {
 
     await admin.from('expedientes').update({ ia_estado: 'procesando' }).eq('id', expedienteId);
 
-    const ai = await callAI(prompt);
-    const parsed = parseJson(ai.text);
-    if (!parsed) throw new Error('La IA no devolvió JSON válido');
+    let ai: { text: string; provider: string; model: string; latencia_ms: number };
+    let parsed: any = null;
+    try {
+      ai = await callAI(prompt);
+      parsed = parseJson(ai.text);
+    } catch (e) {
+      console.error('Fallo la IA; se aplica enrutamiento local:', e);
+      ai = { text: '', provider: 'otro', model: 'enrutamiento-local', latencia_ms: 0 };
+    }
 
     const parsedTupa = parsed?.tupa ?? {};
     const tupaSugerida =
@@ -121,12 +128,30 @@ Deno.serve(async (req) => {
       ? (tupas ?? []).find((t: any) => t.id === exp.tupa_id) ?? tupaSugerida
       : tupaSugerida;
 
+    const local = inferirAreaPorPalabras({
+      asunto: exp.asunto ?? '',
+      tipoTramite: exp.tipo_tramite ?? '',
+      texto,
+      areas: (areas ?? []).map((a: any) => ({ id: a.id, nombre: a.nombre, codigo: a.codigo, siglas: a.siglas })),
+      tupas: (tupas ?? []).map((t: any) => ({
+        id: t.id,
+        codigo: t.codigo,
+        denominacion: t.denominacion,
+        area_responsable_id: t.area_responsable_id,
+        palabras_clave: t.palabras_clave ?? [],
+      })),
+    });
+
     const parsedAreaId = parsed?.area?.id || null;
-    const areaSugerida = parsedAreaId ? (areas ?? []).find((a: any) => a.id === parsedAreaId) ?? null : null;
+    const areaSugeridaIa = parsedAreaId ? (areas ?? []).find((a: any) => a.id === parsedAreaId) ?? null : null;
+    const areaLocal = local.areaId ? (areas ?? []).find((a: any) => a.id === local.areaId) ?? null : null;
+    const areaSugerida = areaSugeridaIa ?? areaLocal;
 
     const prioridad = parsed?.prioridad?.valor === 'urgente' ? 'urgente' : 'normal';
     const confianzaPrioridad = confidence(parsed?.prioridad?.confianza);
-    const confianzaArea = confidence(parsed?.area?.confianza);
+    const confianzaArea = areaSugeridaIa
+      ? confidence(parsed?.area?.confianza)
+      : local.confianza;
     const resumen = String(parsed?.resumen || '').slice(0, 2000);
     const requisitosDetalle = Array.isArray(parsed?.requisitos?.detalle) ? parsed.requisitos.detalle : [];
     const faltantes = Array.isArray(parsed?.requisitos?.faltantes) ? parsed.requisitos.faltantes : [];
@@ -220,6 +245,8 @@ Deno.serve(async (req) => {
       updates.prioridad = prioridad;
       if (areaDestinoId) {
         updates.area_actual_id = areaDestinoId;
+        if (responsable?.id) updates.responsable_actual_id = responsable.id;
+        else if (areaInfo?.responsable_id) updates.responsable_actual_id = areaInfo.responsable_id;
         updates.estado = 'derivado';
         updates.fecha_validacion = exp.fecha_validacion ?? new Date().toISOString();
         estadoFinal = 'derivado';
@@ -325,7 +352,7 @@ Deno.serve(async (req) => {
       tupa: tupaEfectiva
         ? { id: tupaEfectiva.id, codigo: tupaEfectiva.codigo, denominacion: tupaEfectiva.denominacion, confianza: confidence(parsedTupa?.confianza) }
         : null,
-      area: { id: areaSugeridaId, nombre: areaSugerida?.nombre ?? null, confianza: confianzaArea },
+      area: { id: areaSugeridaId, nombre: areaSugerida?.nombre ?? null, confianza: confianzaArea, origen: areaSugeridaIa ? 'ia' : local.areaId ? 'reglas' : null, motivo: areaSugeridaIa ? (parsed?.area?.motivo ?? null) : local.motivo },
       prioridad: { valor: prioridad, confianza: confianzaPrioridad, motivo: parsed?.prioridad?.motivo ?? null },
       requisitos: { completos, faltantes, detalle: requisitosDetalle },
       derivacion: {

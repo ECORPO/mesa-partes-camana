@@ -2,19 +2,31 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { LogIn, KeyRound, Wand2 } from 'lucide-react';
+import { LogIn, KeyRound, Wand2, Building2 } from 'lucide-react';
 import { useAuth } from '@/providers/AuthProvider';
 import { loginSchema, type LoginInput } from '../schemas/auth.schema';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { PATHS } from '@/routes/paths';
 import { getErrorMessage } from '@/lib/errors';
+import {
+  CATEGORIAS_ORGANIGRAMA,
+  ORGANIGRAMA,
+  PASSWORD_AREA,
+  emailArea,
+} from '@/lib/organigrama';
+
+const ADMINISTRADORES = [
+  { email: 'edsonpc700@gmail.com', label: 'Administrador principal' },
+  { email: 'admin@municamana.gob.pe', label: 'Administrador municipal' },
+];
 
 export function LoginPage() {
   const { session, signIn, loading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [error, setError] = useState<string | null>(null);
+  const [seleccion, setSeleccion] = useState('');
   const from = (location.state as any)?.from?.pathname || PATHS.dashboard;
   const { register, handleSubmit, setValue, formState: { errors, isSubmitting } } = useForm<LoginInput>({ resolver: zodResolver(loginSchema) });
 
@@ -26,11 +38,25 @@ export function LoginPage() {
     catch (e) { setError(getErrorMessage(e)); }
   };
 
-  const credenciales = { email: 'edsonpc700@gmail.com', password: 'Camana2026!' };
+  const aplicarCredenciales = (email: string) => {
+    setValue('email', email, { shouldValidate: true });
+    setValue('password', PASSWORD_AREA, { shouldValidate: true });
+  };
+
+  const onSeleccionarArea = (value: string) => {
+    setSeleccion(value);
+    if (!value) return;
+    const [tipo, dato] = value.split(':');
+    aplicarCredenciales(tipo === 'admin' ? dato : emailArea(dato));
+  };
 
   const autocompletar = () => {
-    setValue('email', credenciales.email, { shouldValidate: true });
-    setValue('password', credenciales.password, { shouldValidate: true });
+    if (seleccion) {
+      const [tipo, dato] = seleccion.split(':');
+      aplicarCredenciales(tipo === 'admin' ? dato : emailArea(dato));
+      return;
+    }
+    aplicarCredenciales(ADMINISTRADORES[0].email);
   };
 
   return (
@@ -52,20 +78,40 @@ export function LoginPage() {
 
         <div className="mt-5 rounded-xl border border-primary-100 bg-primary-50/60 p-4">
           <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-primary-800">
-            <KeyRound className="h-3.5 w-3.5" />Credenciales de acceso rápido
+            <KeyRound className="h-3.5 w-3.5" />Credenciales de acceso por área
           </div>
-          <dl className="space-y-1 text-xs text-slate-600">
-            <div className="flex items-center justify-between gap-3">
-              <dt className="text-slate-500">Usuario</dt>
-              <dd className="truncate font-medium text-slate-700">{credenciales.email}</dd>
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <dt className="text-slate-500">Contraseña</dt>
-              <dd className="font-medium text-slate-700">{credenciales.password}</dd>
-            </div>
-          </dl>
+          <label className="block">
+            <span className="mb-1 flex items-center gap-1 text-xs font-medium text-slate-600">
+              <Building2 className="h-3.5 w-3.5" />Elige tu gerencia, subgerencia u oficina
+            </span>
+            <select
+              value={seleccion}
+              onChange={(e) => onSeleccionarArea(e.target.value)}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-200"
+            >
+              <option value="">Selecciona un área del organigrama...</option>
+              <optgroup label="Administración del sistema">
+                {ADMINISTRADORES.map((a) => (
+                  <option key={a.email} value={`admin:${a.email}`}>{a.label} — {a.email}</option>
+                ))}
+              </optgroup>
+              {CATEGORIAS_ORGANIGRAMA.map((categoria) => (
+                <optgroup key={categoria} label={categoria}>
+                  {ORGANIGRAMA.filter((a) => a.categoria === categoria).map((a) => (
+                    <option key={a.siglas} value={`area:${a.siglas}`}>
+                      {a.siglas} — {a.nombre}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+          <p className="mt-2 text-xs text-slate-500">
+            Correo: <span className="font-mono text-slate-700">{seleccion ? (seleccion.startsWith('admin:') ? seleccion.slice(6) : emailArea(seleccion.slice(5))) : 'según el área elegida'}</span>
+            {' · '}Clave: <span className="font-mono text-slate-700">{PASSWORD_AREA}</span>
+          </p>
           <Button type="button" variant="secondary" size="sm" onClick={autocompletar} className="mt-3 w-full">
-            <Wand2 className="h-3.5 w-3.5" />Autocompletar
+            <Wand2 className="h-3.5 w-3.5" />Autocompletar credenciales
           </Button>
         </div>
 

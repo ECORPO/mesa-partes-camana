@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useSearchParams } from 'react-router-dom';
-import { Search, Clock, FileText, Printer, Copy, ExternalLink, QrCode } from 'lucide-react';
+import { Search, Clock, FileText, Printer, Copy, ExternalLink, QrCode, MapPin, UserRoundCheck, CheckCircle2 } from 'lucide-react';
 import { consultaSchema, type ConsultaInput } from '../schemas/consulta.schema';
 import { consultarExpedientePublico, type ConsultaPublicaResult } from '../api/portal.api';
 import { buildComprobantePublicoHtml } from '../utils/comprobante';
@@ -107,7 +107,8 @@ export function PortalPage() {
               <CardBody className="space-y-4">
                 <dl className="grid gap-3 text-sm sm:grid-cols-2">
                   <div><dt className="text-slate-500">Tipo de trámite</dt><dd className="font-medium text-slate-900">{result.tipo_tramite}</dd></div>
-                  <div><dt className="text-slate-500">Área actual</dt><dd className="font-medium text-slate-900">{result.area_actual || 'Por asignar'}</dd></div>
+                  <div><dt className="text-slate-500">Área actual</dt><dd className="font-medium text-slate-900">{result.area_actual || 'Por asignar'}{result.area_actual_siglas ? <span className="ml-1 text-xs font-normal text-slate-500">({result.area_actual_siglas})</span> : null}</dd></div>
+                  <div><dt className="text-slate-500">Responsable actual</dt><dd className="font-medium text-slate-900">{result.responsable_actual || 'Pendiente de recepción'}</dd></div>
                   <div><dt className="text-slate-500">Fecha de registro</dt><dd className="font-medium text-slate-900">{formatDate(result.fecha_registro)}</dd></div>
                   <div><dt className="text-slate-500">Fecha límite</dt><dd className="font-medium text-slate-900">{formatDate(result.fecha_limite)}</dd></div>
                 </dl>
@@ -119,6 +120,53 @@ export function PortalPage() {
                   <Button type="button" variant="secondary" size="sm" onClick={copiarEnlace}>
                     <Copy className="h-4 w-4" /> {copiado ? 'Enlace copiado' : 'Copiar enlace de consulta'}
                   </Button>
+                </div>
+              </CardBody>
+            </Card>
+
+            {(result.respuesta || result.numero_resolucion) && (
+              <Card className="lg:col-span-3">
+                <CardHeader><div className="flex items-center gap-2 font-semibold text-slate-900"><CheckCircle2 className="h-4 w-4" /> Respuesta de la municipalidad</div></CardHeader>
+                <CardBody className="space-y-2 text-sm">
+                  {result.numero_resolucion && (
+                    <div className="font-mono text-xs text-slate-600">Documento emitido: <span className="font-semibold text-slate-900">{result.numero_resolucion}</span></div>
+                  )}
+                  {result.respuesta && <p className="whitespace-pre-wrap text-slate-700">{result.respuesta}</p>}
+                </CardBody>
+              </Card>
+            )}
+
+            <Card>
+              <CardHeader><div className="flex items-center gap-2 font-semibold text-slate-900"><MapPin className="h-4 w-4" /> Ubicación actual del expediente</div></CardHeader>
+              <CardBody className="space-y-3 text-sm">
+                <div className="rounded-lg bg-primary-50 p-3">
+                  <div className="text-xs uppercase tracking-wide text-primary-700">Oficina responsable</div>
+                  <div className="mt-1 font-semibold text-primary-900">{result.area_actual || 'Por asignar'}</div>
+                  {result.area_actual_siglas && <div className="text-xs text-primary-700">Siglas: {result.area_actual_siglas}</div>}
+                </div>
+                <div className="flex items-start gap-2 rounded-lg border border-slate-200 p-3">
+                  <UserRoundCheck className="mt-0.5 h-4 w-4 text-slate-400" />
+                  <div>
+                    <div className="text-xs uppercase tracking-wide text-slate-500">Responsable</div>
+                    <div className="font-medium text-slate-900">{result.responsable_actual || 'Pendiente de recepción en mesa de partes'}</div>
+                  </div>
+                </div>
+                <div className="flex items-start gap-2 rounded-lg border border-slate-200 p-3">
+                  <Clock className="mt-0.5 h-4 w-4 text-slate-400" />
+                  <div>
+                    <div className="text-xs uppercase tracking-wide text-slate-500">Último movimiento</div>
+                    <div className="font-medium text-slate-900">
+                      {result.ultimo_movimiento ? (ESTADO_LABELS[result.ultimo_movimiento.estado as EstadoExpediente] || result.ultimo_movimiento.estado) : 'Sin movimientos registrados'}
+                    </div>
+                    {result.ultimo_movimiento && (
+                      <div className="text-xs text-slate-500">
+                        {result.ultimo_movimiento.area || ''}{result.ultimo_movimiento.fecha ? ` · ${formatDate(result.ultimo_movimiento.fecha)}` : ''}
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div className={`rounded-lg p-3 text-xs ${result.recepcionado ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
+                  {result.recepcionado ? 'Expediente recepcionado por el área responsable.' : 'El expediente está pendiente de recepción por el área responsable.'}
                 </div>
               </CardBody>
             </Card>

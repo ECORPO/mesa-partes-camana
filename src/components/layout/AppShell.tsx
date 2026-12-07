@@ -2,22 +2,33 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { LayoutDashboard, FilePlus2, Files, Inbox, BarChart3, LogOut, Menu, X, Building2 } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '@/providers/AuthProvider';
+import { useMiArea } from '@/features/areas/api/areas.api';
 import { PATHS } from '@/routes/paths';
 import { ROL_LABELS } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 
-const nav = [
-  { to: PATHS.dashboard, label: 'Dashboard', icon: LayoutDashboard, roles: ['superadmin','admin_municipal','operador_mesa_partes','jefe_area','funcionario','auditor'] },
-  { to: PATHS.expedienteNuevo, label: 'Nuevo expediente', icon: FilePlus2, roles: ['superadmin','admin_municipal','operador_mesa_partes'] },
-  { to: PATHS.expedientes, label: 'Expedientes', icon: Files, roles: ['superadmin','admin_municipal','operador_mesa_partes','jefe_area','funcionario','auditor'] },
-  { to: PATHS.bandeja, label: 'Mi bandeja', icon: Inbox, roles: ['jefe_area','funcionario'] },
-  { to: PATHS.metricas, label: 'Métricas', icon: BarChart3, roles: ['superadmin','admin_municipal','auditor'] },
-];
+const ROLES_BANDEJA = ['superadmin','admin_municipal','operador_mesa_partes','jefe_area','funcionario'];
 
 export function AppShell() {
   const { perfil, signOut } = useAuth();
+  const { miArea } = useMiArea();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+
+  const esBandejaGeneral = perfil && ['superadmin','admin_municipal','operador_mesa_partes'].includes(perfil.rol);
+  const labelBandeja = esBandejaGeneral
+    ? 'Bandeja general'
+    : miArea
+      ? `Bandeja de ${miArea.nombre}`
+      : 'Mi bandeja';
+
+  const nav = [
+    { to: PATHS.dashboard, label: 'Dashboard', icon: LayoutDashboard, roles: ['superadmin','admin_municipal','operador_mesa_partes','jefe_area','funcionario','auditor'] },
+    { to: PATHS.expedienteNuevo, label: 'Nuevo expediente', icon: FilePlus2, roles: ['superadmin','admin_municipal','operador_mesa_partes'] },
+    { to: PATHS.expedientes, label: 'Expedientes', icon: Files, roles: ['superadmin','admin_municipal','operador_mesa_partes','jefe_area','funcionario','auditor'] },
+    { to: PATHS.bandeja, label: labelBandeja, icon: Inbox, roles: ROLES_BANDEJA },
+    { to: PATHS.metricas, label: 'Métricas', icon: BarChart3, roles: ['superadmin','admin_municipal','auditor'] },
+  ];
   const items = nav.filter((n) => perfil && n.roles.includes(perfil.rol));
 
   const handleLogout = async () => { await signOut(); navigate(PATHS.login); };
@@ -71,7 +82,10 @@ export function AppShell() {
           <button className="lg:hidden" onClick={() => setOpen(true)}><Menu className="h-5 w-5 text-white" /></button>
           <div className="min-w-0 flex-1">
             <div className="truncate text-sm font-medium text-white">{perfil ? `${perfil.nombres} ${perfil.apellidos ?? ''}` : ''}</div>
-            <div className="text-xs text-primary-100">{perfil ? ROL_LABELS[perfil.rol] ?? perfil.rol : ''}</div>
+            <div className="truncate text-xs text-primary-100">
+              {perfil ? ROL_LABELS[perfil.rol] ?? perfil.rol : ''}
+              {miArea ? ` · ${miArea.nombre}` : ''}
+            </div>
           </div>
         </header>
         <main className="flex-1 p-4 lg:p-6"><Outlet /></main>

@@ -35,6 +35,8 @@ Reglas:
 - Usa SOLO los procedimientos TUPA y áreas proporcionados; devuelve el id exacto cuando exista coincidencia.
 - Si el documento no permite identificar un TUPA con certeza, deja id/codigo en null y baja la confianza.
 - El área sugerida debe ser la del TUPA elegido cuando exista; si no, la más afín al asunto.
+- Usa el organigrama oficial: gerencia general, gerencias de línea, subgerencias y oficinas. Prefiere la subgerencia u oficina especializada antes que la gerencia madre cuando el asunto lo permita.
+- Ejemplos de enrutamiento: licencia de funcionamiento -> Sub Gerencia de Comercialización; ITSE/defensa civil -> Oficina de Defensa Civil; predial/autovalúo -> Sub Gerencia de Registro y Determinación; registro civil -> Oficina de Registro Civil; transporte -> Sub Gerencia de Transporte y Seguridad Vial.
 - No inventes datos, documentos ni requisitos que no aparezcan en el texto.
 - Para prioridad usa "urgente" solo si hay plazos legales, riesgo, salud, seguridad o urgencia explícita.`;
 

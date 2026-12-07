@@ -4,7 +4,7 @@ import type { ExpedienteConRelaciones, ExpedienteMovimiento, ExpedienteDocumento
 export async function fetchExpedientes(params?: { estado?: string; q?: string; areaId?: string }) {
   let q = supabase
     .from('expedientes')
-    .select('*, administrado:administrados(*), area_actual:areas!expedientes_area_actual_id_fkey(id,nombre,codigo), area_sugerida_ia:areas!expedientes_area_sugerida_ia_id_fkey(id,nombre,codigo), tupa:tupa_procedimientos(id,codigo,denominacion)')
+    .select('*, administrado:administrados(*), area_actual:areas!expedientes_area_actual_id_fkey(id,nombre,codigo,siglas), area_sugerida_ia:areas!expedientes_area_sugerida_ia_id_fkey(id,nombre,codigo,siglas), responsable_actual:perfiles!expedientes_responsable_actual_id_fkey(id,nombres,apellidos,cargo), tupa:tupa_procedimientos(id,codigo,denominacion)')
     .order('fecha_registro', { ascending: false })
     .limit(100);
   if (params?.estado) q = q.eq('estado', params.estado as any);
@@ -18,7 +18,7 @@ export async function fetchExpedientes(params?: { estado?: string; q?: string; a
 export async function fetchExpediente(id: string) {
   const { data, error } = await supabase
     .from('expedientes')
-    .select('*, administrado:administrados(*), area_actual:areas!expedientes_area_actual_id_fkey(id,nombre,codigo), area_sugerida_ia:areas!expedientes_area_sugerida_ia_id_fkey(id,nombre,codigo), tupa:tupa_procedimientos(id,codigo,denominacion)')
+    .select('*, administrado:administrados(*), area_actual:areas!expedientes_area_actual_id_fkey(id,nombre,codigo,siglas), area_sugerida_ia:areas!expedientes_area_sugerida_ia_id_fkey(id,nombre,codigo,siglas), responsable_actual:perfiles!expedientes_responsable_actual_id_fkey(id,nombres,apellidos,cargo), tupa:tupa_procedimientos(id,codigo,denominacion)')
     .eq('id', id)
     .single();
   if (error) throw error;
@@ -96,4 +96,30 @@ export async function getSignedUrl(storagePath: string) {
   const { data, error } = await supabase.storage.from('expedientes').createSignedUrl(storagePath, 3600);
   if (error) throw error;
   return data.signedUrl;
+}
+
+export async function recepcionarExpediente(id: string) {
+  const { data, error } = await supabase.rpc('fn_recepcionar_expediente', { p_expediente_id: id });
+  if (error) throw error;
+  return data;
+}
+
+export async function derivarExpediente(id: string, areaDestinoId: string, comentario?: string) {
+  const { data, error } = await supabase.rpc('fn_derivar_expediente', {
+    p_expediente_id: id,
+    p_area_destino_id: areaDestinoId,
+    p_comentario: comentario?.trim() ? comentario.trim() : null,
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function atenderExpediente(id: string, respuesta: string, numeroResolucion?: string) {
+  const { data, error } = await supabase.rpc('fn_atender_expediente', {
+    p_expediente_id: id,
+    p_respuesta: respuesta,
+    p_numero_resolucion: numeroResolucion?.trim() ? numeroResolucion.trim() : null,
+  });
+  if (error) throw error;
+  return data;
 }

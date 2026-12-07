@@ -13,7 +13,8 @@ export type Notificacion = Tables<'notificaciones'>;
 
 export type ExpedienteConRelaciones = Expediente & {
   administrado?: Administrado | null;
-  area_actual?: Pick<Area, 'id' | 'nombre' | 'codigo'> | null;
-  area_sugerida_ia?: Pick<Area, 'id' | 'nombre' | 'codigo'> | null;
+  area_actual?: Pick<Area, 'id' | 'nombre' | 'codigo' | 'siglas'> | null;
+  area_sugerida_ia?: Pick<Area, 'id' | 'nombre' | 'codigo' | 'siglas'> | null;
+  responsable_actual?: Pick<Perfil, 'id' | 'nombres' | 'apellidos' | 'cargo'> | null;
   tupa?: Pick<TupaProcedimiento, 'id' | 'codigo' | 'denominacion'> | null;
 };

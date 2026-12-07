@@ -30,7 +30,7 @@ export const router = createBrowserRouter([
             children: [{ path: PATHS.expedienteNuevo, element: <NuevoExpedientePage /> }],
           },
           {
-            element: <RoleGuard roles={['jefe_area','funcionario']} />,
+            element: <RoleGuard roles={['superadmin','admin_municipal','operador_mesa_partes','jefe_area','funcionario']} />,
             children: [{ path: PATHS.bandeja, element: <BandejaGerenciaPage /> }],
           },
           {
