@@ -27,7 +27,7 @@ export function LoginPage() {
   const location = useLocation();
   const [error, setError] = useState<string | null>(null);
   const [seleccion, setSeleccion] = useState('');
-  const from = (location.state as any)?.from?.pathname || PATHS.dashboard;
+  const from = (location.state as any)?.from?.pathname || PATHS.bandeja;
   const { register, handleSubmit, setValue, formState: { errors, isSubmitting } } = useForm<LoginInput>({ resolver: zodResolver(loginSchema) });
 
   if (!loading && session) return <Navigate to={from} replace />;

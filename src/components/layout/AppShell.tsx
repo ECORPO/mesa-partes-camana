@@ -15,18 +15,11 @@ export function AppShell() {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
 
-  const esBandejaGeneral = perfil && ['superadmin','admin_municipal','operador_mesa_partes'].includes(perfil.rol);
-  const labelBandeja = esBandejaGeneral
-    ? 'Bandeja general'
-    : miArea
-      ? `Bandeja de ${miArea.nombre}`
-      : 'Mi bandeja';
-
   const nav = [
-    { to: PATHS.dashboard, label: 'Dashboard', icon: LayoutDashboard, roles: ['superadmin','admin_municipal','operador_mesa_partes','jefe_area','funcionario','auditor'] },
+    { to: PATHS.bandeja, label: 'Bandeja de Entrada', icon: Inbox, roles: ROLES_BANDEJA },
     { to: PATHS.expedienteNuevo, label: 'Nuevo expediente', icon: FilePlus2, roles: ['superadmin','admin_municipal','operador_mesa_partes'] },
     { to: PATHS.expedientes, label: 'Expedientes', icon: Files, roles: ['superadmin','admin_municipal','operador_mesa_partes','jefe_area','funcionario','auditor'] },
-    { to: PATHS.bandeja, label: labelBandeja, icon: Inbox, roles: ROLES_BANDEJA },
+    { to: PATHS.dashboard, label: 'Dashboard', icon: LayoutDashboard, roles: ['superadmin','admin_municipal','operador_mesa_partes','jefe_area','funcionario','auditor'] },
     { to: PATHS.metricas, label: 'Métricas', icon: BarChart3, roles: ['superadmin','admin_municipal','auditor'] },
   ];
   const items = nav.filter((n) => perfil && n.roles.includes(perfil.rol));
@@ -39,7 +32,7 @@ export function AppShell() {
         <NavLink
           key={to}
           to={to}
-          end={to === PATHS.dashboard}
+          end={to === PATHS.bandeja}
           onClick={() => mobile && setOpen(false)}
           className={({ isActive }) => cn(
             'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',

@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+﻿import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { FilePlus2, Files, Inbox, BarChart3 } from 'lucide-react';
 import { useAuth } from '@/providers/AuthProvider';
@@ -20,7 +20,7 @@ export function DashboardPage() {
   const quick = [
     { to: PATHS.expedienteNuevo, label: 'Nuevo expediente', icon: FilePlus2, roles: ['superadmin','admin_municipal','operador_mesa_partes'] },
     { to: PATHS.expedientes, label: 'Ver expedientes', icon: Files, roles: ['superadmin','admin_municipal','operador_mesa_partes','jefe_area','funcionario','auditor'] },
-    { to: PATHS.bandeja, label: 'Bandeja por área', icon: Inbox, roles: ['superadmin','admin_municipal','operador_mesa_partes','jefe_area','funcionario'] },
+    { to: PATHS.bandeja, label: 'Bandeja de Entrada', icon: Inbox, roles: ['superadmin','admin_municipal','operador_mesa_partes','jefe_area','funcionario'] },
     { to: PATHS.metricas, label: 'Métricas', icon: BarChart3, roles: ['superadmin','admin_municipal','auditor'] },
   ].filter((q) => perfil && q.roles.includes(perfil.rol));
 

@@ -5,6 +5,9 @@ import { PATHS } from './paths';
 export function RoleGuard({ roles }: { roles: string[] }) {
   const { perfil } = useAuth();
   if (!perfil) return null;
-  if (!roles.includes(perfil.rol)) return <Navigate to={PATHS.dashboard} replace />;
+  if (!roles.includes(perfil.rol)) {
+    const fallback = perfil.rol === 'auditor' ? PATHS.expedientes : PATHS.bandeja;
+    return <Navigate to={fallback} replace />;
+  }
   return <Outlet />;
 }
