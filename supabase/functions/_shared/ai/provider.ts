@@ -153,22 +153,22 @@ async function callGroq(prompt: Prompt, files: AIFile[] = []) {
   const images = files.filter((file) => file.mimeType.startsWith('image/')).slice(0, 5);
   const hasNonImage = files.some((file) => !file.mimeType.startsWith('image/'));
   if (hasNonImage && images.length === 0) {
-    throw new Error('Groq no acepta PDF directamente: envía páginas como imagen o texto extraído (texto_pdf/ocr).');
+    throw new Error('Groq no acepta PDF directamente: envia paginas como imagen o texto extraido (texto_pdf/ocr).');
   }
 
   if (groqVisionModelCache === undefined || groqTextModelCache === null) {
     const resolved = await resolveGroqModels(apiKey);
     groqVisionModelCache = resolved.visionModel ?? null;
-    groqTextModelCache = resolved.textModel ?? 'llama-3.3-70b-versatile';
+    groqTextModelCache = resolved.textModel ?? 'llama-3.1-8b-instant';
   }
 
   const canUseVision = images.length > 0 && !!groqVisionModelCache;
-  const model = canUseVision
+  const primaryModel = canUseVision
     ? (groqVisionModelCache as string)
-    : (Deno.env.get('GROQ_TEXT_MODEL') || groqTextModelCache || 'llama-3.3-70b-versatile').trim();
+    : (Deno.env.get('GROQ_TEXT_MODEL') || groqTextModelCache || 'llama-3.1-8b-instant').trim();
 
   if (images.length > 0 && !canUseVision) {
-    throw new Error(`Groq no tiene un modelo de visión disponible (modelos listados). Usa AI_PROVIDER=google o envía el texto extraído del documento.`);
+    throw new Error('Groq no tiene un modelo de vision disponible (modelos listados). Usa AI_PROVIDER=google o envia el texto extraido del documento.');
   }
 
   const content: Record<string, unknown>[] = [{ type: 'text', text: prompt.user }];
@@ -178,29 +178,51 @@ async function callGroq(prompt: Prompt, files: AIFile[] = []) {
     }
   }
 
-  console.log(`[groq] modelo=${model} vision=${canUseVision} imagenes=${canUseVision ? images.length : 0}`);
+  const fallbackModel = 'llama-3.1-8b-instant';
+  const modelsToTry = (!canUseVision && primaryModel !== fallbackModel)
+    ? [primaryModel, fallbackModel]
+    : [primaryModel];
 
-  const res = await fetch(GROQ_ENDPOINT, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey.trim()}`,
-    },
-    body: JSON.stringify({
-      model,
-      temperature: 0.2,
-      max_tokens: 8192,
-      response_format: { type: 'json_object' },
-      messages: [
-        { role: 'system', content: prompt.system },
-        { role: 'user', content },
-      ],
-    }),
-  });
-  if (!res.ok) throw new Error(`Groq error ${res.status}: ${await res.text()}`);
-  const json = await res.json();
-  const text = json?.choices?.[0]?.message?.content || '';
-  return { text, model };
+  let lastError = '';
+  for (let i = 0; i < modelsToTry.length; i++) {
+    const model = modelsToTry[i];
+    console.log(`[groq] modelo=${model} vision=${canUseVision} imagenes=${canUseVision ? images.length : 0} intento=${i + 1}`);
+
+    const res = await fetch(GROQ_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey.trim()}`,
+      },
+      body: JSON.stringify({
+        model,
+        temperature: 0.2,
+        max_tokens: 4096,
+        response_format: { type: 'json_object' },
+        messages: [
+          { role: 'system', content: prompt.system },
+          { role: 'user', content },
+        ],
+      }),
+    });
+
+    if (res.ok) {
+      const json = await res.json();
+      const text = json?.choices?.[0]?.message?.content || '';
+      return { text, model };
+    }
+
+    const errText = await res.text();
+    lastError = `Groq error ${res.status}: ${errText}`;
+    const retryable = res.status === 429 || /rate[_ ]?limit|tokens per minute|tpm|too many requests/i.test(errText);
+    if (retryable && i < modelsToTry.length - 1) {
+      console.warn(`[groq] ${model} alcanzo limite (${res.status}); reintentando con ${modelsToTry[i + 1]}...`);
+      continue;
+    }
+    throw new Error(lastError);
+  }
+
+  throw new Error(lastError || 'Groq no devolvio respuesta');
 }
 
 async function callOpenAI(prompt: Prompt, files: AIFile[] = []) {
