@@ -1,4 +1,4 @@
-import { createWorker, type Worker } from 'tesseract.js';
+﻿import { createWorker, type Worker } from 'tesseract.js';
 import { UMBRAL_TEXTO_PAGINA, extraerPdf } from './pdf';
 
 export type OcrNavegador = {
@@ -10,7 +10,7 @@ export type OcrNavegador = {
 };
 
 /** Máximo de caracteres que se envían a `transcribir-documento`. */
-export const OCR_CHARS_MAX = 6500;
+export const OCR_CHARS_MAX = 18000;
 /** Límite de seguridad: un FUT no suele superar esta cantidad de páginas. */
 const OCR_PAGINAS_MAX = 50;
 
@@ -225,3 +225,5 @@ export async function extraerTextoConTesseract(file: File): Promise<OcrNavegador
     URL.revokeObjectURL(url);
   }
 }
+
+

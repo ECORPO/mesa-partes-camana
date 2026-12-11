@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -268,29 +268,31 @@ export function NuevoExpedientePage() {
         const detalle = [infoPaginas, `${caracteres.toLocaleString('es-PE')} caracteres`].filter(Boolean).join(', ');
         setOcrMsg(
           aplicados.length > 0
-            ? `Documento procesado (${detalle}). Datos autocompletados: ${aplicados.join(', ')}.`
+            ? `Documento procesado con IA (${detalle}). Datos autocompletados: ${aplicados.join(', ')}.`
             : data.texto || textoOcrLocal
               ? `Documento procesado (${detalle}), pero no se reconocieron datos del solicitante. Completa el formulario manualmente.`
               : 'El documento se procesó, pero no se detectó texto. Completa los datos manualmente.',
         );
       } catch (backendError) {
         const backendMsg = getErrorMessage(backendError);
-        // Respaldo local: si el servidor falla pero el OCR local sí obtuvo
-        // texto, autocompletar con regex para no perder los datos del FUT.
+        console.error('Falló transcribir-documento:', backendError);
         if (textoOcrLocal) {
           const aplicados = autocompletarConOcr({ texto: textoOcrLocal }, textoOcrLocal);
-          console.error('Falló transcribir-documento; se usó el extractor de respaldo:', backendError);
+          const avisoKey = /GEMINI_API_KEY|OPENAI_API_KEY|GROQ_API_KEY|No se pudo extraer texto|no devolvió JSON|configurad|API key/i.test(backendMsg)
+            ? ' Verifica la API Key de IA en Supabase Secrets (GEMINI_API_KEY/OPENAI_API_KEY/GROQ_API_KEY).'
+            : '';
+          setOcrError(`La extracción con IA falló: ${backendMsg}.${avisoKey}`);
           setOcrMsg(
             aplicados.length > 0
-              ? `El servidor falló, pero se autocompletaron datos con el OCR local: ${aplicados.join(', ')}.`
-              : null,
+              ? `Se autocompletaron datos con el extractor local de respaldo: ${aplicados.join(', ')}. Revisa y corrige si hace falta.`
+              : 'Se extrajo texto localmente, pero no se pudieron detectar campos. Completa el formulario manualmente.',
           );
-          if (aplicados.length > 0) return;
+          return;
         }
         throw new Error(
           ocrLocalError
-            ? `OCR local: ${ocrLocalError}. Servidor: ${backendMsg}`
-            : backendMsg,
+            ? `OCR local: ${ocrLocalError}. Servidor IA: ${backendMsg}`
+            : `${backendMsg}. Verifica la API Key de IA en Supabase Secrets (GEMINI_API_KEY/OPENAI_API_KEY/GROQ_API_KEY).`,
         );
       }
     } catch (e) {
@@ -647,3 +649,6 @@ export function NuevoExpedientePage() {
     </div>
   );
 }
+
+
+

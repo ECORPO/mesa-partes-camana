@@ -1,4 +1,4 @@
-import { corsResponse } from '../_shared/cors.ts';
+﻿import { corsResponse } from '../_shared/cors.ts';
 import { errorResponse, json } from '../_shared/http.ts';
 import { getAdminClient } from '../_shared/supabase.ts';
 import { requireUser } from '../_shared/auth.ts';
@@ -131,10 +131,10 @@ Deno.serve(async (req) => {
 
     const prompt = buildTranscripcionPrompt({ nombreArchivo, mimeType, textoPdf });
 
-    // Groq trabaja siempre con texto: el OCR se hace en el navegador con
-    // Tesseract.js. Así se evitan imágenes pesadas y límites de tokens.
-    // Para Google se puede enviar el PDF completo como inlineData.
-    if (provider === 'groq' && !textoPdf) {
+    // Para PDFs/imágenes siempre debe existir texto extraído localmente.
+    // Así el LLM recibe el contenido real y evitamos fallos silenciosos por
+    // formatos que el proveedor no acepta.
+    if (!textoPdf) {
       return errorResponse(
         'No se pudo extraer texto del documento en el navegador. Reintenta el OCR local o completa los datos manualmente.',
         422,
@@ -249,3 +249,4 @@ Deno.serve(async (req) => {
     return errorResponse(msg, 500);
   }
 });
+

@@ -1,4 +1,4 @@
-export type DatosFut = {
+﻿export type DatosFut = {
   tipo_persona: 'natural' | 'juridica';
   dni_ruc: string;
   nombres: string;
@@ -47,6 +47,17 @@ const ETIQUETAS_FORMULARIO = [
   'dni/ruc',
   'dni',
   'ruc',
+  'riesgo bajo',
+  'riesgo medio',
+  'riesgo alto',
+  'ditse',
+  'itse',
+  'inspeccion tecnica de seguridad en edificaciones',
+  'fundamento del pedido',
+  'documentos que se adjuntan',
+  'fundamento',
+  'pedido',
+  'documentos adjuntos',
   'documento nacional de identidad',
   'documento de identidad',
   'carnet de extranjeria',
@@ -473,3 +484,4 @@ export function tieneDatosRespaldo(datos: DatosFut) {
     datos.tramite_sugerido,
   );
 }
+
